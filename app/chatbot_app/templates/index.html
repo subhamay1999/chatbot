@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Chatbot</title>
+
+    <style>
+      body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background: #ece5dd;
+      }
+
+      .chat-container {
+        width: 100%;
+        max-width: 500px;
+        margin: auto;
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+        background: #efeae2;
+      }
+
+      .chat-header {
+        background: #075e54;
+        color: white;
+        padding: 15px;
+        font-size: 18px;
+        text-align: center;
+      }
+
+      .chat-box {
+        flex: 1;
+        padding: 10px;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .message {
+        max-width: 70%;
+        padding: 10px;
+        margin: 5px;
+        border-radius: 10px;
+        font-size: 14px;
+        word-wrap: break-word;
+      }
+
+      .user {
+        align-self: flex-start;
+        background: #ffffff;
+      }
+
+      .bot {
+        align-self: flex-end;
+        background: #dcf8c6;
+      }
+
+      .input-area {
+        display: flex;
+        padding: 10px;
+        background: #f0f0f0;
+      }
+
+      .input-area input {
+        flex: 1;
+        padding: 10px;
+        border-radius: 20px;
+        border: none;
+        outline: none;
+      }
+
+      .input-area button {
+        margin-left: 10px;
+        padding: 10px 15px;
+        border: none;
+        border-radius: 50%;
+        background: #25d366;
+        color: white;
+        cursor: pointer;
+      }
+
+      .input-area button:hover {
+        background: #1ebc57;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="chat-container">
+      <div class="chat-header">🤖 Chatbot</div>
+
+      <div class="chat-box" id="chatBox"></div>
+
+      <div class="input-area">
+        <input id="msg" type="text" placeholder="Type a message..." />
+        <button onclick="sendMessage()">➤</button>
+      </div>
+    </div>
+
+    <script>
+      function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== "") {
+          const cookies = document.cookie.split(";");
+          for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === name + "=") {
+              cookieValue = decodeURIComponent(
+                cookie.substring(name.length + 1)
+              );
+              break;
+            }
+          }
+        }
+        return cookieValue;
+      }
+
+      function appendMessage(message, type) {
+        let chatBox = document.getElementById("chatBox");
+
+        let msgDiv = document.createElement("div");
+        msgDiv.classList.add("message", type);
+        msgDiv.innerText = message;
+
+        chatBox.appendChild(msgDiv);
+
+        chatBox.scrollTop = chatBox.scrollHeight;
+      }
+
+      function sendMessage() {
+        let input = document.getElementById("msg");
+        let message = input.value;
+
+        if (!message) return;
+
+        appendMessage(message, "user");
+        input.value = "";
+
+        const csrftoken = getCookie("csrftoken");
+
+        fetch("/chat/", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-CSRFToken": csrftoken,
+          },
+          body: JSON.stringify({ message: message }),
+        })
+          .then((res) => res.json())
+          .then((data) => {
+            appendMessage(data.response, "bot");
+          })
+          .catch((error) => {
+            appendMessage("Error: " + error, "bot");
+          });
+      }
+    document.getElementById("msg").addEventListener("keypress", function (e) {
+        if (e.key === "Enter") {
+            sendMessage();
+        }
+    });
+    </script>
+  </body>
+</html>
